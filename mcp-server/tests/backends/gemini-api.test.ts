@@ -188,6 +188,33 @@ describe("transcribeChunk", () => {
     expect(callArgs.config.maxOutputTokens).toBe(65536);
   });
 
+  it("does not send thinkingConfig, which Gemini 3 rejects when the budget is 0", async () => {
+    const generateContent = vi.fn(async () => ({
+      text: JSON.stringify({ transcription: [], audio_tags: [] }),
+    }));
+    const fakeAi = {
+      files: {
+        upload: vi.fn(async () => ({ name: "files/x", uri: "gs://x", mimeType: "audio/wav", state: "ACTIVE" })),
+        get: vi.fn(async (a: { name: string }) => ({ name: a.name, state: "ACTIVE", uri: "gs://x", mimeType: "audio/wav" })),
+        delete: vi.fn(async () => {}),
+      },
+      models: { generateContent },
+    };
+
+    vi.doMock("@google/genai", () => ({
+      GoogleGenAI: vi.fn(function () { return fakeAi; }),
+      createPartFromUri: vi.fn(() => ({})),
+      createUserContent: vi.fn((parts: unknown[]) => parts),
+      Type: { OBJECT: "OBJECT", ARRAY: "ARRAY", STRING: "STRING" },
+    }));
+
+    const { transcribeChunk: fresh } = await import("../../src/backends/gemini-api.js?mock-thinking");
+    await fresh("/tmp/x.wav", 0, makeConfig({ audio_model: "gemini-3-flash-preview" }));
+
+    const callArgs = generateContent.mock.calls[0][0];
+    expect(callArgs.config.thinkingConfig).toBeUndefined();
+  });
+
   it("adds offsetSec to all returned timestamps", async () => {
     const fakeResponse = {
       text: JSON.stringify({

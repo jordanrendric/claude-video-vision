@@ -133,7 +133,6 @@ Produce two arrays:
 Use "00:00:00" if you cannot determine a timestamp. Return empty arrays if no speech or no non-speech events are present.`,
       ]),
       config: {
-        thinkingConfig: { thinkingBudget: 0 },
         maxOutputTokens: config.audio_max_output_tokens,
         responseMimeType: "application/json",
         responseJsonSchema: {
