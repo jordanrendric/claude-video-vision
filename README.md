@@ -19,6 +19,8 @@ A Claude Code plugin that extracts frames via ffmpeg and processes audio via mul
 
 ## Quick Start
 
+Want to try it without installing locally? You can [upload a video or paste a YouTube link to run Claude Video Vision online](https://socialistic.ai/en/skill/claude-video-vision-fc419c?utm_source=github&utm_medium=readme&utm_campaign=20261220-trendy-video-script-tools&utm_content=hyperlink) (no Node.js, `ffmpeg`, or API key setup required).
+
 ### 1. Install the plugin
 
 Inside Claude Code, run these commands **one at a time**:
